@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Dusk Player",
+  "version": "1.1.0",
+  "description": "Shuffles the Dawn player buttons on mikai.me. After each episode, the buttons swap places and actions, and the hotkeys swap actions.",
+  "author": "Dominator",
+  "homepage_url": "https://github.com/UADominator/duck-brainfuck-player",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://mikai.me/*", "https://*.mikai.me/*"],
+      "js": ["content.js"],
+      "css": ["dusk.css"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "dusk-player@local" }
+  }
+}

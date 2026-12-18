@@ -1,0 +1,15 @@
+# Saved pages for local testing
+temp/
+
+# Packed builds
+*.zip
+*.xpi
+*.crx
+*.pem
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
