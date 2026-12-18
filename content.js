@@ -27,6 +27,7 @@
   let episode = null;
   let armed = false;
   let redirecting = false;
+  let dragged = null;
 
   const store = {
     get: async key => (await chrome.storage.local.get(key))[key],
@@ -51,6 +52,20 @@
     return a;
   }
 
+  // slider position [0, 1] → [0, 1]
+  const WARPS = [
+    () => p => 1 - p,
+    () => p => p * p,
+    () => p => Math.sqrt(p),
+    rnd => { const k = 1 + Math.floor(rnd() * 4); return p => (1 - Math.cos(p * Math.PI * k)) / 2; },
+    rnd => { const a = 2 + Math.floor(rnd() * 4), b = rnd(); return p => (p * a + b) % 1; },
+    rnd => { const e = 0.3 + rnd() * 3; return p => p ** e; },
+  ];
+
+  function pickWarp(rnd) {
+    return WARPS[Math.floor(rnd() * WARPS.length)](rnd);
+  }
+
   function makeChaos(seed) {
     const rnd = mulberry32(seed * 2654435761);
     const keyCodes = Object.keys(DEFAULT_KEYS);
@@ -58,6 +73,8 @@
     return {
       seed,
       keys: Object.fromEntries(keyCodes.map((code, i) => [code, keyActions[i]])),
+      seekWarp: pickWarp(rnd),
+      volumeWarp: pickWarp(rnd),
     };
   }
 
@@ -202,6 +219,22 @@
 
   window.addEventListener('pointerdown', e => {
     armed = !!host?.contains(e.target);
+    const slider = e.target.closest?.('media-time-slider, media-volume-slider');
+    dragged = armed ? slider : null;
+  }, true);
+
+  window.addEventListener('pointerup', () => {
+    if (!dragged || !chaos || !video) return;
+    const seek = dragged.localName === 'media-time-slider';
+    dragged = null;
+    // Dawn applies the slider value on its own pointerup, after this capture listener.
+    setTimeout(() => {
+      if (!seek) video.volume = chaos.volumeWarp(video.volume);
+      // capped below the end: a warp to 1 would finish the episode
+      else if (isFinite(video.duration)) {
+        video.currentTime = Math.min(chaos.seekWarp(video.currentTime / video.duration), 0.98) * video.duration;
+      }
+    }, 100);
   }, true);
 
   // The pressed control gets none of its own events. Its click goes to the swapped control.

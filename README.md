@@ -2,7 +2,7 @@
 
 A browser extension that turns the Dawn video player on [mikai.me](https://mikai.me) into a small puzzle.
 
-It shuffles the player buttons and their actions: a button shows one icon but does something else. After each new episode, the buttons and the hotkeys change again.
+It shuffles the player buttons and their actions: a button shows one icon but does something else. The seek and volume sliders jump to another spot when you release them. After each new episode, the buttons and the hotkeys change again.
 
 ## Install
 
