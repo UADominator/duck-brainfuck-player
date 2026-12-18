@@ -158,18 +158,6 @@
     setTimeout(() => el.remove(), 700);
   }
 
-  function toast(title, body) {
-    const el = document.createElement('div');
-    el.className = 'dusk-toast';
-    const h = document.createElement('b');
-    h.textContent = title;
-    const p = document.createElement('div');
-    p.textContent = body;
-    el.append(h, p);
-    layer().appendChild(el);
-    setTimeout(() => el.remove(), 4000);
-  }
-
   async function onNewEpisode(v) {
     // Short clips (previews, backgrounds) are not episodes.
     if (!isFinite(v.duration) || v.duration < 60) return;
@@ -184,7 +172,6 @@
     chaos = makeChaos(counter);
     host = findHost(media);
     shuffleNativeControls();
-    if (counter > 1) toast('🌒 Сутінки згущуються', 'Нова серія. Кнопки вже не там, де були, і роблять не те, що намальовано. Клавіші теж.');
   }
 
   function attach(v) {
